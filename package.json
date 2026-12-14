@@ -1,0 +1,22 @@
+{
+  "name": "silih-marketplace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Silih — Curated Zero-Cash & Barter-Plus-Cash Marketplace for Telkom University Surabaya Students",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^1.41.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.2",
+    "@vitejs/plugin-react": "^6.0.1",
+    "tailwindcss": "^4.2.2"
+  }
+}
