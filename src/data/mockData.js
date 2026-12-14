@@ -344,3 +344,60 @@ export function formatRupiah(amount) {
     maximumFractionDigits: 0,
   }).format(num);
 }
+
+export const PRODI_OPTIONS = [
+  'S1 Sistem Informasi',
+  'S1 Informatika',
+  'S1 Rekayasa Perangkat Lunak',
+  'S1 Sains Data',
+  'S1 Teknik Komputer',
+  'S1 Teknik Industri',
+  'S1 Teknik Elektro',
+  'S1 Bisnis Digital',
+  'S1 Desain Komunikasi Visual',
+];
+
+export const INITIAL_COMPLETED_DEALS = [
+  {
+    id: 'deal-hist-1',
+    date: '10 Des 2026, 14:20',
+    myItemTitle: 'Kabel HDMI 2.1 Braided 2m',
+    myItemGrade: 'A',
+    partnerItemTitle: 'Flashdisk SanDisk Ultra 64GB',
+    partnerItemGrade: 'A',
+    partnerName: 'Nadia Putri',
+    partnerProdi: 'S1 Informatika',
+    codLocation: 'Perpustakaan',
+    cashScheme: 'Barter Murni (0-Cash)',
+    accuracyRating: 5,
+    punctualityRating: 5,
+    reviewNote:
+      'Barang sesuai catatan jujur tanpa minus, datang tepat waktu di depan Perpustakaan TUS.',
+  },
+  {
+    id: 'deal-hist-2',
+    date: '04 Des 2026, 11:45',
+    myItemTitle: 'Buku Kalkulus Dasar Edisi 9',
+    myItemGrade: 'B',
+    partnerItemTitle: 'Cooling Pad Laptop 2 Fan',
+    partnerItemGrade: 'B',
+    partnerName: 'Dimas Arya',
+    partnerProdi: 'S1 Rekayasa Perangkat Lunak',
+    codLocation: 'Kantin Utama',
+    cashScheme: 'Barter + Rp 25.000 (Kamu tambah)',
+    accuracyRating: 5,
+    punctualityRating: 4,
+    reviewNote:
+      'Kipas nyala kencang, lecet halus sesuai deskripsi foto detail minus.',
+  },
+];
+
+export function getInitials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return 'MH';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}

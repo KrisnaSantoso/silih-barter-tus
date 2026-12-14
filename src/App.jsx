@@ -3,21 +3,28 @@ import { CheckCircle2, Sparkles, X } from 'lucide-react';
 import {
   DEFAULT_USER,
   GRADE_INFO,
+  INITIAL_COMPLETED_DEALS,
   INITIAL_LISTINGS,
   INITIAL_MY_ITEMS,
   INITIAL_WISHLIST,
+  formatRupiah,
+  getInitials,
 } from './data/mockData';
 import Navbar from './components/Navbar';
 import SmartMatchFeed from './components/SmartMatchFeed';
 import UploadItemForm from './components/UploadItemForm';
 import WishlistPanel from './components/WishlistPanel';
 import DealRoom from './components/DealRoom';
+import AuthPage from './components/AuthPage';
+import ProfileModal from './components/ProfileModal';
 
 const STORAGE_KEYS = {
   listings: 'silih_listings_v1',
   myItems: 'silih_my_items_v1',
   wishlist: 'silih_wishlist_v1',
-  user: 'silih_user_v1',
+  authUser: 'silih_auth_user_v1',
+  accounts: 'silih_accounts_v1',
+  completedDeals: 'silih_completed_deals_v1',
 };
 
 function loadFromStorage(key, fallback) {
@@ -33,6 +40,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('feed');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const [listings, setListings] = useState(() =>
     loadFromStorage(STORAGE_KEYS.listings, INITIAL_LISTINGS)
@@ -43,8 +51,14 @@ export default function App() {
   const [wishlist, setWishlist] = useState(() =>
     loadFromStorage(STORAGE_KEYS.wishlist, INITIAL_WISHLIST)
   );
+  const [accounts, setAccounts] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.accounts, [])
+  );
   const [user, setUser] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.user, DEFAULT_USER)
+    loadFromStorage(STORAGE_KEYS.authUser, null)
+  );
+  const [completedDeals, setCompletedDeals] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.completedDeals, INITIAL_COMPLETED_DEALS)
   );
 
   const [activeDealItem, setActiveDealItem] = useState(INITIAL_LISTINGS[1]);
@@ -76,11 +90,34 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
+      localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [accounts]);
+
+  useEffect(() => {
+    try {
+      if (user) {
+        localStorage.setItem(STORAGE_KEYS.authUser, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.authUser);
+      }
     } catch {
       // Ignore storage quota errors
     }
   }, [user]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.completedDeals,
+        JSON.stringify(completedDeals)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [completedDeals]);
 
   const showToast = (title, message, type = 'success') => {
     setToast({ id: Date.now(), title, message, type });
@@ -91,6 +128,114 @@ export default function App() {
     const timer = setTimeout(() => setToast(null), 5000);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  // Auth handlers
+  const handleLogin = ({ identifier, password }) => {
+    const q = identifier.toLowerCase();
+
+    // Check built-in demo user (Raka Pratama)
+    const isDemoIdentifier =
+      q === DEFAULT_USER.email.toLowerCase() ||
+      q === 'raka' ||
+      q === 'raka pratama' ||
+      q === 'raka.pratama';
+    if (isDemoIdentifier && password === 'silih123') {
+      setUser(DEFAULT_USER);
+      setActiveTab('feed');
+      showToast(
+        `Selamat datang kembali, ${DEFAULT_USER.name}!`,
+        'Sesi kampus terverifikasi .ac.id aktif.',
+        'success'
+      );
+      return { ok: true };
+    }
+
+    // Check registered accounts in localStorage
+    const matched = accounts.find(
+      (acc) =>
+        (acc.email.toLowerCase() === q ||
+          acc.name.toLowerCase() === q ||
+          acc.username?.toLowerCase() === q) &&
+        acc.password === password
+    );
+
+    if (!matched) {
+      return {
+        ok: false,
+        error:
+          'Email/Username atau password tidak cocok. Gunakan akun terdaftar atau klik "Masuk Demo Cepat (Raka Pratama)".',
+      };
+    }
+
+    const { password: _pw, ...safeUser } = matched;
+    setUser(safeUser);
+    setActiveTab('feed');
+    showToast(
+      `Selamat datang, ${safeUser.name}!`,
+      `Akun ${safeUser.prodi} berhasil masuk.`,
+      'success'
+    );
+    return { ok: true };
+  };
+
+  const handleRegister = ({ name, prodi, email, password }) => {
+    const exists =
+      email.toLowerCase() === DEFAULT_USER.email.toLowerCase() ||
+      accounts.some((acc) => acc.email.toLowerCase() === email.toLowerCase());
+
+    if (exists) {
+      return {
+        ok: false,
+        error: 'Email kampus ini sudah terdaftar. Silakan masuk melalui tab Masuk.',
+      };
+    }
+
+    const newAccount = {
+      id: `user-${Date.now()}`,
+      name,
+      username: email.split('@')[0],
+      prodi,
+      campus: 'Telkom University Surabaya',
+      email,
+      password,
+      verified: true,
+      rating: 5.0,
+      ratingCount: 0,
+      initials: getInitials(name),
+    };
+
+    setAccounts((prev) => [...prev, newAccount]);
+    const { password: _pw, ...safeUser } = newAccount;
+    setUser(safeUser);
+    setActiveTab('feed');
+    showToast(
+      'Pendaftaran Berhasil!',
+      `Akun ${name} (${prodi}) terverifikasi .ac.id dan siap berbarter.`,
+      'match'
+    );
+    return { ok: true };
+  };
+
+  const handleDemoLogin = () => {
+    setUser(DEFAULT_USER);
+    setActiveTab('feed');
+    showToast(
+      'Masuk Demo Cepat Berhasil',
+      `Masuk sebagai ${DEFAULT_USER.name} (${DEFAULT_USER.prodi}).`,
+      'success'
+    );
+  };
+
+  const handleLogout = () => {
+    setIsProfileOpen(false);
+    setUser(null);
+    setActiveTab('feed');
+    showToast(
+      'Berhasil Keluar',
+      'Sesi kamu telah ditutup. Silakan masuk kembali kapan saja.',
+      'success'
+    );
+  };
 
   // Compute real-time Wishlist matches against active listings
   const matchedAlerts = useMemo(() => {
@@ -161,84 +306,159 @@ export default function App() {
     setActiveTab('deal');
   };
 
-  const handleCompleteDeal = ({ accuracyRating, punctualityRating, partnerItem }) => {
+  const handleCompleteDeal = ({
+    accuracyRating,
+    punctualityRating,
+    reviewText,
+    partnerItem,
+    myItem,
+    safePoint,
+    plusCashEnabled,
+    cashDirection,
+    cashAmount,
+  }) => {
     const avg = (accuracyRating + punctualityRating) / 2;
-    setUser((prev) => {
-      const nextCount = prev.ratingCount + 1;
+    if (user) {
+      const nextCount = (user.ratingCount || 0) + 1;
       const nextRating = Number(
-        ((prev.rating * prev.ratingCount + avg) / nextCount).toFixed(2)
+        ((user.rating * (user.ratingCount || 0) + avg) / nextCount).toFixed(2)
       );
-      return {
-        ...prev,
-        rating: Math.min(5.0, nextRating),
-        ratingCount: nextCount,
-      };
-    });
+      const cappedRating = Math.min(5.0, nextRating);
+
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              rating: cappedRating,
+              ratingCount: nextCount,
+            }
+          : prev
+      );
+
+      setAccounts((prevAccs) =>
+        prevAccs.map((acc) =>
+          acc.id === user.id
+            ? { ...acc, rating: cappedRating, ratingCount: nextCount }
+            : acc
+        )
+      );
+    }
+
+    const cashScheme =
+      plusCashEnabled && Number(cashAmount) > 0
+        ? `Barter + ${formatRupiah(cashAmount)} (${
+            cashDirection === 'me' ? 'Kamu tambah' : `${partnerItem.owner.name} tambah`
+          })`
+        : 'Barter Murni (0-Cash)';
+
+    const newDealRecord = {
+      id: `deal-hist-${Date.now()}`,
+      date: new Date().toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      myItemTitle: myItem?.title || 'Barang Barter',
+      myItemGrade: myItem?.grade || 'A',
+      partnerItemTitle: partnerItem.title,
+      partnerItemGrade: partnerItem.grade,
+      partnerName: partnerItem.owner.name,
+      partnerProdi: partnerItem.owner.prodi,
+      codLocation: safePoint || partnerItem.codLocation,
+      cashScheme,
+      accuracyRating,
+      punctualityRating,
+      reviewNote: reviewText || '',
+    };
+    setCompletedDeals((prev) => [newDealRecord, ...prev]);
 
     showToast(
       'Barter Selesai & Reputasi Diperbarui!',
-      `Terima kasih! Penilaian untuk transaksi "${partnerItem.title}" telah tercatat.`,
+      `Terima kasih! Transaksi "${partnerItem.title}" tercatat di Laporan Transparansi.`,
       'success'
     );
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
-      <Navbar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        user={user}
-        wishlistAlertCount={matchedAlerts.length}
-        hasActiveDeal={Boolean(activeDealItem)}
-      />
-
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        {activeTab === 'feed' && (
-          <SmartMatchFeed
-            listings={listings}
+    <>
+      {!user ? (
+        <AuthPage
+          onLogin={handleLogin}
+          onRegister={handleRegister}
+          onDemoLogin={handleDemoLogin}
+        />
+      ) : (
+        <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+          <Navbar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
             searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
             selectedCategory={selectedCategory}
-            onProposeBarter={handleProposeBarter}
-            onGoToUpload={() => setActiveTab('upload')}
-          />
-        )}
-
-        {activeTab === 'upload' && (
-          <UploadItemForm onAddListing={handleAddListing} />
-        )}
-
-        {activeTab === 'wishlist' && (
-          <WishlistPanel
-            wishlist={wishlist}
-            onAddWishlist={handleAddWishlist}
-            onRemoveWishlist={handleRemoveWishlist}
-            matchedAlerts={matchedAlerts}
-            onInspectMatch={handleProposeBarter}
-          />
-        )}
-
-        {activeTab === 'deal' && (
-          <DealRoom
-            partnerItem={activeDealItem}
-            myItems={myItems}
+            setSelectedCategory={setSelectedCategory}
             user={user}
-            onBackToFeed={() => setActiveTab('feed')}
-            onCompleteDeal={handleCompleteDeal}
+            wishlistAlertCount={matchedAlerts.length}
+            hasActiveDeal={Boolean(activeDealItem)}
+            onOpenProfile={() => setIsProfileOpen(true)}
           />
-        )}
-      </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50/70 py-5 text-center text-xs text-slate-500">
-        <div className="mx-auto max-w-7xl px-4">
-          <strong className="text-slate-700">Silih</strong> — Proyek Akhir
-          Perancangan Interaksi (HCI) • Ekosistem Barter Mahasiswa Telkom
-          University Surabaya
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            {activeTab === 'feed' && (
+              <SmartMatchFeed
+                listings={listings}
+                searchQuery={searchQuery}
+                selectedCategory={selectedCategory}
+                onProposeBarter={handleProposeBarter}
+                onGoToUpload={() => setActiveTab('upload')}
+              />
+            )}
+
+            {activeTab === 'upload' && (
+              <UploadItemForm onAddListing={handleAddListing} />
+            )}
+
+            {activeTab === 'wishlist' && (
+              <WishlistPanel
+                wishlist={wishlist}
+                onAddWishlist={handleAddWishlist}
+                onRemoveWishlist={handleRemoveWishlist}
+                matchedAlerts={matchedAlerts}
+                onInspectMatch={handleProposeBarter}
+              />
+            )}
+
+            {activeTab === 'deal' && (
+              <DealRoom
+                partnerItem={activeDealItem}
+                myItems={myItems}
+                user={user}
+                onBackToFeed={() => setActiveTab('feed')}
+                onCompleteDeal={handleCompleteDeal}
+              />
+            )}
+          </main>
+
+          <footer className="border-t border-slate-200 bg-slate-50/70 py-5 text-center text-xs text-slate-500">
+            <div className="mx-auto max-w-7xl px-4">
+              <strong className="text-slate-700">Silih</strong> — Proyek Akhir
+              Perancangan Interaksi (HCI) • Ekosistem Barter Mahasiswa Telkom
+              University Surabaya
+            </div>
+          </footer>
+
+          <ProfileModal
+            isOpen={isProfileOpen}
+            user={user}
+            myItems={myItems}
+            completedDeals={completedDeals}
+            onClose={() => setIsProfileOpen(false)}
+            onGoToUpload={() => setActiveTab('upload')}
+            onLogout={handleLogout}
+          />
         </div>
-      </footer>
+      )}
 
       {/* Toast Notification */}
       {toast && (
@@ -276,6 +496,6 @@ export default function App() {
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }

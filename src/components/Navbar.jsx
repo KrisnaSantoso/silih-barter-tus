@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Star,
   X,
+  ChevronDown,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/mockData';
 
@@ -22,6 +23,7 @@ export default function Navbar({
   user,
   wishlistAlertCount,
   hasActiveDeal,
+  onOpenProfile,
 }) {
   const navItems = [
     { id: 'feed', label: 'Smart Match', icon: Sparkles },
@@ -108,9 +110,14 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Student Profile Pill */}
+          {/* Student Profile Pill (Clickable) */}
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-3 shadow-xs">
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              aria-label="Buka profil pengguna"
+              className="flex cursor-pointer items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1 pl-1.5 pr-3 shadow-xs transition hover:border-blue-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            >
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-700 text-xs font-bold text-white">
                 {user.initials}
               </div>
@@ -140,7 +147,8 @@ export default function Navbar({
                   {user.rating.toFixed(1)}
                 </span>
               </div>
-            </div>
+              <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            </button>
           </div>
         </div>
 

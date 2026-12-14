@@ -150,6 +150,10 @@ export default function DealRoom({
     onCompleteDeal({
       partnerItem,
       myItem,
+      safePoint,
+      plusCashEnabled,
+      cashDirection,
+      cashAmount,
       ...ratingPayload,
     });
   };
