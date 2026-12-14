@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Keyboard,
@@ -12,6 +12,7 @@ import {
   Laptop,
   Package,
 } from 'lucide-react';
+import { INITIAL_LISTINGS, INITIAL_MY_ITEMS } from '../data/mockData';
 
 const ILLUSTRATION_STYLES = {
   book: {
@@ -82,16 +83,31 @@ const ILLUSTRATION_STYLES = {
   },
 };
 
-export default function ProductIllustration({ item, className = 'h-44' }) {
-  const firstPhoto = item?.photos?.find((p) => p?.url)?.url;
+const DEFAULT_IMAGES_BY_ID = new Map(
+  [...INITIAL_LISTINGS, ...INITIAL_MY_ITEMS]
+    .filter((entry) => entry.image)
+    .map((entry) => [entry.id, entry.image])
+);
 
-  if (firstPhoto) {
+export default function ProductIllustration({ item, className = 'h-44' }) {
+  const uploadedPhoto = item?.photos?.find((p) => p?.url)?.url;
+  const imageSrc =
+    uploadedPhoto || item?.image || DEFAULT_IMAGES_BY_ID.get(item?.id) || null;
+
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageSrc]);
+
+  if (imageSrc && !imgError) {
     return (
       <div className={`relative w-full overflow-hidden bg-slate-50 ${className}`}>
         <img
-          src={firstPhoto}
-          alt={item.title}
-          className="h-full w-full object-cover"
+          src={imageSrc}
+          alt={item?.title || 'Foto produk'}
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover"
         />
       </div>
     );

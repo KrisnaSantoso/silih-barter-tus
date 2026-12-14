@@ -63,6 +63,7 @@ export const INITIAL_MY_ITEMS = [
     honestNote:
       'Tidak ada minus, layar jernih, tombol empuk semua, lengkap dengan tutup geser ori.',
     illustrationKey: 'calculator',
+    image: null,
     photos: [],
     owner: {
       name: 'Raka Pratama',
@@ -83,6 +84,7 @@ export const INITIAL_MY_ITEMS = [
     honestNote:
       'Ada stabilo rapi di Bab 2–4 dan sedikit tekukan ringan di sudut sampul depan.',
     illustrationKey: 'book',
+    image: null,
     photos: [],
     owner: {
       name: 'Raka Pratama',
@@ -103,6 +105,7 @@ export const INITIAL_MY_ITEMS = [
     honestNote:
       'Karet anti-slip lengkap, engsel masih kencang seperti baru, bebas goresan.',
     illustrationKey: 'stand',
+    image: null,
     photos: [],
     owner: {
       name: 'Raka Pratama',
@@ -127,6 +130,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Halaman lengkap 100%, tidak ada coretan pulpen, hanya sampul sedikit melengkung karena masuk tas.',
     illustrationKey: 'book',
+    image: '/images/bukualgoritmadanpemrograman.jpg',
     photos: [],
     owner: {
       name: 'Nadia Putri',
@@ -148,6 +152,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Switch Brown masih tactile, keycaps huruf S agak pudar sedikit, kabel Type-C bawaan masih mulus.',
     illustrationKey: 'keyboard',
+    image: '/images/keychronk2.jpg',
     photos: [],
     owner: {
       name: 'Dimas Arya',
@@ -169,6 +174,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Klik silent masih senyap, dongle USB ori ada, baterai AA baru diganti minggu lalu.',
     illustrationKey: 'mouse',
+    image: '/images/logitechtm331silent.jpg',
     photos: [],
     owner: {
       name: 'Fajar Nugroho',
@@ -190,6 +196,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       '3 mode warna cahaya berfungsi normal, leher fleksibel kokoh, tidak ada goresan pada bodi.',
     illustrationKey: 'lamp',
+    image: '/images/lampumejaminimalis.jpg',
     photos: [],
     owner: {
       name: 'Salsabila R.',
@@ -211,6 +218,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Permukaan pad ada bekas goresan halus pemakaian wajar, nib cadangan masih sisa 2 buah.',
     illustrationKey: 'tablet',
+    image: null,
     photos: [],
     owner: {
       name: 'Kevin Santoso',
@@ -232,6 +240,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Ada lecet halus di kaki kanan bawah karena geser di lantai kos, tetap kokoh dan tidak goyang.',
     illustrationKey: 'shelf',
+    image: null,
     photos: [],
     owner: {
       name: 'Bagus Wijaya',
@@ -253,6 +262,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Ukuran L, dipakai 2x saja saat acara himpunan, sablon masih utuh 100% dan bebas noda.',
     illustrationKey: 'hoodie',
+    image: null,
     photos: [],
     owner: {
       name: 'Aulia Zahra',
@@ -274,6 +284,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Resleting utama lancar, namun resleting saku depan agak seret dan ada pudar warna di tali bahu.',
     illustrationKey: 'backpack',
+    image: '/images/tasransel15inch.jpg',
     photos: [],
     owner: {
       name: 'Hana Maulida',
