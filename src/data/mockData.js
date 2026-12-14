@@ -218,7 +218,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Permukaan pad ada bekas goresan halus pemakaian wajar, nib cadangan masih sisa 2 buah.',
     illustrationKey: 'tablet',
-    image: null,
+    image: '/images/drawing table.jpg',
     photos: [],
     owner: {
       name: 'Kevin Santoso',
@@ -240,7 +240,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Ada lecet halus di kaki kanan bawah karena geser di lantai kos, tetap kokoh dan tidak goyang.',
     illustrationKey: 'shelf',
-    image: null,
+    image: '/images/rak kabinet buku.jpg',
     photos: [],
     owner: {
       name: 'Bagus Wijaya',
@@ -262,7 +262,7 @@ export const INITIAL_LISTINGS = [
     honestNote:
       'Ukuran L, dipakai 2x saja saat acara himpunan, sablon masih utuh 100% dan bebas noda.',
     illustrationKey: 'hoodie',
-    image: null,
+    image: '/images/jaket telkom.jpg',
     photos: [],
     owner: {
       name: 'Aulia Zahra',
